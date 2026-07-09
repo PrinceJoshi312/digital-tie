@@ -1,4 +1,4 @@
-# Digital Tie 👔
+# Digital Tie 
 ### Premium Mobile-to-Laptop Remote Control System
 
 Digital Tie is a premium, web-based, low-latency remote control system that allows you to control your laptop's volume, media, browser, mouse (trackpad), and keyboard directly from any mobile web browser on your local Wi-Fi network. Built with **Python** on the backend and modern **HTML5, CSS3, and ES6 Javascript** on the frontend, it features a glassmorphic dark-mode UI, PWA support (installable on your phone's home screen), and secure PIN-based authentication.
