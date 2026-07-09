@@ -47,3 +47,6 @@ Desktop.ini
 
 # Local server log files
 *.log
+
+# Private configurations
+config.json

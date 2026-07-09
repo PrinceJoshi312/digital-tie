@@ -5,6 +5,7 @@ import logging
 import random
 import io
 import mss
+import json
 from functools import wraps
 from flask import Flask, render_template, jsonify, request, send_from_directory, Response
 from flask_socketio import SocketIO, emit
@@ -25,8 +26,19 @@ try:
 except Exception as e:
     print(f"Warning: Could not import pycaw. System volume control might fall back to keys. Error: {e}")
 
-# Set static security PIN
-SERVER_PIN = "0483"
+# Load configuration from config.json (excluded from Git tracking)
+SERVER_PIN = "0000"  # Default fallback PIN
+PORT = 5000         # Default fallback Port
+
+config_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json')
+if os.path.exists(config_file_path):
+    try:
+        with open(config_file_path, 'r') as f:
+            config = json.load(f)
+            SERVER_PIN = str(config.get('pin', SERVER_PIN))
+            PORT = int(config.get('port', PORT))
+    except Exception as e:
+        print(f"Warning: Failed to load config.json, using defaults. Error: {e}")
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['SECRET_KEY'] = 'digital_tie_secret_key'
@@ -384,13 +396,12 @@ def handle_text_input(data):
 if __name__ == '__main__':
     # Determine local IP to print instruction on console
     ip = get_local_ip()
-    port = 5000
     print("\n" + "="*50)
     print(f"DIGITAL TIE REMOTE SERVER RUNNING!")
     print(f"To control your laptop from your phone, connect to:")
-    print(f"--> http://{ip}:{port} <--")
+    print(f"--> http://{ip}:{PORT} <--")
     print(f"Your Security PIN is:   {SERVER_PIN}   <-- Enter this on your phone")
     print(f"Make sure both devices are on the same Wi-Fi network.")
     print("="*50 + "\n")
     
-    socketio.run(app, host='0.0.0.0', port=port, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host='0.0.0.0', port=PORT, debug=True, allow_unsafe_werkzeug=True)

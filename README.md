@@ -128,14 +128,27 @@ Upon launching, the server will output your network details and the security PIN
 DIGITAL TIE REMOTE SERVER RUNNING!
 To control your laptop from your phone, connect to:
 --> http://192.168.29.30:5000 <--
-Your Security PIN is:   0483   <-- Enter this on your phone
+Your Security PIN is:   0000   <-- Enter this on your phone
 Make sure both devices are on the same Wi-Fi network.
 ==================================================
 ```
 
-### 3. Connect Your Phone
+### 3. Customising Configuration (PIN & Port)
+By default, the server runs on port `5000` and uses `0000` as the security PIN. To configure your own credentials privately:
+1. Create a file named `config.json` in the root folder of the project.
+2. Paste the following JSON structure and enter your desired values:
+   ```json
+   {
+     "pin": "0000",
+     "port": 5000
+   }
+   ```
+   *Replace `"0000"` with your custom 4-digit PIN, and `5000` with your preferred port number.*
+3. On startup, the Python backend will dynamically load this configuration. `config.json` is automatically ignored in `.gitignore`, preventing your password from being leaked to GitHub.
+
+### 4. Connect Your Phone
 1. Open the web browser on your phone and navigate to the connection URL (e.g. `http://192.168.29.30:5000`).
-2. The browser will load the login screen. Type the **Security PIN** displayed on your laptop terminal.
+2. The browser will load the login screen. Type the **Security PIN** displayed on your laptop terminal (or loaded from your `config.json`).
 3. The dashboard will connect and show a green **Connected** status.
 
 ---
