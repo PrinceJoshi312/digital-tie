@@ -1,0 +1,22 @@
+{
+  "name": "Digital Tie Remote Control",
+  "short_name": "Digital Tie",
+  "description": "Control your laptop volume, media, mouse trackpad, and keyboard inputs from your mobile phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0c20",
+  "theme_color": "#0f0c20",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/images/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/static/images/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

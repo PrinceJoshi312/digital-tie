@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Digital Tie - Laptop Remote Control</title>
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f0c20">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Digital Tie">
+    <link rel="apple-touch-icon" href="/static/images/icon-192.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- PIN Authentication Overlay -->
+    <div id="pin-overlay" class="pin-overlay">
+        <div class="pin-card glass-card">
+            <div class="pin-logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h2>Security Access</h2>
+            </div>
+            <p>Enter the 4-digit security PIN displayed on your laptop's terminal to access the controls.</p>
+            <div class="pin-input-group">
+                <input type="password" id="pin-digit-input" maxlength="4" placeholder="••••" pattern="[0-9]*" inputmode="numeric">
+            </div>
+            <div id="pin-error" class="pin-error-msg"></div>
+            <button id="btn-submit-pin" class="btn btn-primary btn-full">Connect Device</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <span class="logo-accent">Digital</span>Tie
+            </div>
+            <div class="status-indicator">
+                <span id="status-dot" class="dot offline"></span>
+                <span id="status-text">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="tab-media"><i class="fa-solid fa-play"></i> Media</button>
+            <button class="tab-btn" data-tab="tab-browser"><i class="fa-solid fa-globe"></i> Browser</button>
+            <button class="tab-btn" data-tab="tab-trackpad"><i class="fa-solid fa-computer-mouse"></i> Mouse</button>
+            <button class="tab-btn" data-tab="tab-keyboard"><i class="fa-solid fa-keyboard"></i> Keypad</button>
+        </div>
+
+        <!-- Tab Content Containers -->
+        <main class="tab-content-container">
+            
+            <!-- Media Tab -->
+            <section id="tab-media" class="tab-pane active">
+                <!-- Volume Card -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-volume-high"></i> System Volume</h3>
+                        <span id="volume-val" class="badge">--%</span>
+                    </div>
+                    <div class="volume-slider-container">
+                        <button id="btn-vol-down" class="vol-adjust-btn"><i class="fa-solid fa-volume-low"></i></button>
+                        <div class="slider-wrapper">
+                            <input type="range" id="volume-slider" min="0" max="100" value="50">
+                        </div>
+                        <button id="btn-vol-up" class="vol-adjust-btn"><i class="fa-solid fa-volume-high"></i></button>
+                    </div>
+                    <div class="card-actions">
+                        <button id="btn-mute" class="btn btn-secondary btn-full"><i class="fa-solid fa-volume-xmark"></i> Mute System</button>
+                    </div>
+                </div>
+
+                <!-- Media Controls Card -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-circle-play"></i> Media Control</h3>
+                    </div>
+                    <div class="media-controls">
+                        <button id="btn-media-prev" class="media-btn"><i class="fa-solid fa-backward-step"></i></button>
+                        <button id="btn-media-play" class="media-btn play-pause-btn"><i class="fa-solid fa-play"></i></button>
+                        <button id="btn-media-next" class="media-btn"><i class="fa-solid fa-forward-step"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Browser Tab -->
+            <section id="tab-browser" class="tab-pane">
+                <!-- Quick Browser Actions -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-compass"></i> Open & Search</h3>
+                    </div>
+                    <div class="search-form">
+                        <input type="text" id="browser-url-input" placeholder="Type URL or search query...">
+                        <button id="btn-browser-open" class="btn btn-primary"><i class="fa-solid fa-arrow-right"></i> Open</button>
+                    </div>
+                    <div class="quick-links">
+                        <button class="quick-link-btn" data-url="https://youtube.com"><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube</button>
+                        <button class="quick-link-btn" data-url="https://netflix.com"><i class="fa-solid fa-film" style="color: #e50914;"></i> Netflix</button>
+                        <button class="quick-link-btn" data-url="https://spotify.com"><i class="fa-brands fa-spotify" style="color: #1ed760;"></i> Spotify</button>
+                        <button class="quick-link-btn" data-url="https://google.com"><i class="fa-brands fa-google" style="color: #4285f4;"></i> Google</button>
+                    </div>
+                </div>
+
+                <!-- Tab & Page Controls -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-window-restore"></i> Browser Operations</h3>
+                    </div>
+                    <div class="grid-controls">
+                        <button class="control-btn" data-action="new_tab"><i class="fa-solid fa-plus"></i><span>New Tab</span></button>
+                        <button class="control-btn" data-action="close_tab"><i class="fa-solid fa-xmark"></i><span>Close Tab</span></button>
+                        <button class="control-btn" data-action="prev_tab"><i class="fa-solid fa-chevron-left"></i><span>Prev Tab</span></button>
+                        <button class="control-btn" data-action="next_tab"><i class="fa-solid fa-chevron-right"></i><span>Next Tab</span></button>
+                        <button class="control-btn" data-action="scroll_up"><i class="fa-solid fa-arrow-up"></i><span>Scroll Up</span></button>
+                        <button class="control-btn" data-action="scroll_down"><i class="fa-solid fa-arrow-down"></i><span>Scroll Down</span></button>
+                        <button class="control-btn btn-double" data-action="fullscreen"><i class="fa-solid fa-expand"></i><span>Toggle Fullscreen (F11)</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Trackpad Tab -->
+            <section id="tab-trackpad" class="tab-pane">
+                <div class="card glass-card trackpad-card">
+                    <div class="card-header trackpad-card-header">
+                        <h3><i class="fa-solid fa-hand-pointer"></i> Trackpad</h3>
+                        <div class="screen-opacity-controls">
+                            <button class="opacity-btn" data-opacity="0.9" title="Full Screen"><i class="fa-solid fa-eye"></i></button>
+                            <button class="opacity-btn active" data-opacity="0.3" title="Dim Screen"><i class="fa-solid fa-eye-slash"></i></button>
+                            <button class="opacity-btn" data-opacity="0" title="Turn Off"><i class="fa-solid fa-ban"></i></button>
+                        </div>
+                    </div>
+                    
+                    <!-- Trackpad Area -->
+                    <div id="trackpad-area">
+                        <img id="screen-stream-img" class="screen-stream-img" src="" alt="Screen Share Stream">
+                        <div class="trackpad-inner">
+                            <i class="fa-solid fa-arrows-up-down-left-right trackpad-hint-icon"></i>
+                            <p>Swipe to move mouse</p>
+                            <p class="subtext">Tap to click | Double-tap to double-click</p>
+                        </div>
+                    </div>
+
+                    <!-- Scroll Strip + Buttons -->
+                    <div class="trackpad-footer">
+                        <div class="click-buttons">
+                            <button id="btn-mouse-left" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Left Click</button>
+                            <button id="btn-mouse-right" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Right Click</button>
+                        </div>
+                        <div class="scroll-strip-container">
+                            <span class="scroll-label"><i class="fa-solid fa-sort"></i> Scroll Wheel Strip</span>
+                            <div id="scroll-strip">
+                                <div class="scroll-indicator"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Keyboard Tab -->
+            <section id="tab-keyboard" class="tab-pane">
+                <!-- Text Typing -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-pen-nib"></i> Remote Typing</h3>
+                    </div>
+                    <div class="typing-container">
+                        <textarea id="keyboard-text-input" placeholder="Type text here to send to your laptop..."></textarea>
+                        <button id="btn-send-text" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send Text</button>
+                    </div>
+                </div>
+
+                <!-- Navigation & Hotkeys -->
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-arrow-pointer"></i> OS Shortcuts</h3>
+                    </div>
+                    <div class="shortcut-buttons">
+                        <button class="shortcut-btn" data-key="space"><i class="fa-solid fa-space-shuttle"></i> Spacebar</button>
+                        <button class="shortcut-btn" data-key="enter"><i class="fa-solid fa-turn-down fa-rotate-90"></i> Enter</button>
+                        <button class="shortcut-btn" data-key="escape">Esc</button>
+                        <button class="shortcut-btn" data-key="backspace"><i class="fa-solid fa-backspace"></i> Backspace</button>
+                    </div>
+                    <div class="shortcut-buttons modifier-group">
+                        <button class="shortcut-btn hotkey-btn" data-key="d" data-mod="win"><i class="fa-brands fa-windows"></i> Show Desktop</button>
+                        <button class="shortcut-btn hotkey-btn" data-key="tab" data-mod="alt"><i class="fa-solid fa-clone"></i> Switch App (Alt+Tab)</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer>
+            <p>Digital Tie Remote Control &bull; Status: <span id="footer-status-label">Offline</span></p>
+        </footer>
+    </div>
+
+    <!-- Local Socket.IO client library -->
+    <script src="/static/js/socket.io.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
