@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Digital Tie</string>
+    <string name="title_activity_main">Digital Tie</string>
+    <string name="package_name">com.prince.digitaltie</string>
+    <string name="custom_url_scheme">com.prince.digitaltie</string>
+</resources>

@@ -50,3 +50,7 @@ Desktop.ini
 
 # Private configurations
 config.json
+
+# Node & Build directories
+node_modules/
+www/

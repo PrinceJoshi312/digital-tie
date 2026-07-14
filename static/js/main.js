@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const trackpadArea = document.getElementById('trackpad-area');
     const screenStreamImg = document.getElementById('screen-stream-img');
+    const screenPlaceholder = document.getElementById('screen-placeholder');
     const opacityButtons = document.querySelectorAll('.opacity-btn');
     
     const btnMouseLeft = document.getElementById('btn-mouse-left');
@@ -71,9 +72,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const currentOpacity = activeOpacityBtn ? parseFloat(activeOpacityBtn.getAttribute('data-opacity')) : 0.3;
                 if (currentOpacity > 0) {
                     screenStreamImg.src = `/api/screen_stream?pin=${authPin}`;
+                    if (screenPlaceholder) screenPlaceholder.style.display = 'none';
+                    screenStreamImg.style.display = 'block';
+                } else {
+                    screenStreamImg.src = '';
+                    if (screenPlaceholder) screenPlaceholder.style.display = 'flex';
+                    screenStreamImg.style.display = 'none';
                 }
             } else {
                 screenStreamImg.src = ''; // Instantly closes connection to save bandwidth/CPU
+                if (screenPlaceholder) screenPlaceholder.style.display = 'flex';
+                screenStreamImg.style.display = 'none';
             }
         });
     });
@@ -89,7 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (opacity === 0) {
                 screenStreamImg.src = ''; // Disconnect stream to save CPU
+                if (screenPlaceholder) screenPlaceholder.style.display = 'flex';
+                screenStreamImg.style.display = 'none';
             } else if (authPin) {
+                if (screenPlaceholder) screenPlaceholder.style.display = 'none';
+                screenStreamImg.style.display = 'block';
                 // Connect stream if it was disconnected
                 if (!screenStreamImg.src || screenStreamImg.src === window.location.href || screenStreamImg.src.includes('about:blank')) {
                     screenStreamImg.src = `/api/screen_stream?pin=${authPin}`;
@@ -105,7 +118,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentOpacity = activeOpacityBtn ? parseFloat(activeOpacityBtn.getAttribute('data-opacity')) : 0.3;
             if (currentOpacity > 0) {
                 screenStreamImg.src = `/api/screen_stream?pin=${authPin}`;
+                if (screenPlaceholder) screenPlaceholder.style.display = 'none';
+                screenStreamImg.style.display = 'block';
+            } else {
+                screenStreamImg.src = '';
+                if (screenPlaceholder) screenPlaceholder.style.display = 'flex';
+                screenStreamImg.style.display = 'none';
             }
+        } else {
+            screenStreamImg.src = '';
+            if (screenPlaceholder) screenPlaceholder.style.display = 'flex';
+            screenStreamImg.style.display = 'none';
         }
     }
 
@@ -520,11 +543,14 @@ document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
 
-// --- Register Service Worker for PWA (Progressive Web App) Installable support ---
+// --- Register Service Worker for PWA ---
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('[PWA] Service Worker registered successfully, scope:', reg.scope))
-            .catch(err => console.error('[PWA] Service Worker registration failed:', err));
+    window.addEventListener('load', async () => {
+        try {
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            console.log('[PWA] Service Worker registered:', registration.scope);
+        } catch (err) {
+            console.error('[PWA] Service Worker registration failed:', err);
+        }
     });
 }

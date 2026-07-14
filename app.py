@@ -29,6 +29,8 @@ except Exception as e:
 # Load configuration from config.json (excluded from Git tracking)
 SERVER_PIN = "0000"  # Default fallback PIN
 PORT = 5000         # Default fallback Port
+LAST_KNOWN_VOLUME = 50  # Global variable to track estimated volume for keypress fallback
+
 
 config_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config.json')
 if os.path.exists(config_file_path):
@@ -49,6 +51,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # --- Authentication Decorator ---
+
+from flask import send_from_directory
+
+@app.route('/sw.js')
+def service_worker():
+    return send_from_directory('.', 'sw.js', mimetype='application/javascript')
+
+
+
 def require_pin(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -170,13 +181,15 @@ def screen_stream():
 @require_pin
 def get_status():
     """Return status of the system, including volume and network details."""
-    volume_level = 0
+    global LAST_KNOWN_VOLUME
+    volume_level = LAST_KNOWN_VOLUME
     is_muted = False
     
     vol_interface = get_volume_interface()
     if vol_interface:
         try:
             volume_level = int(round(vol_interface.GetMasterVolumeLevelScalar() * 100))
+            LAST_KNOWN_VOLUME = volume_level
             is_muted = vol_interface.GetMute() == 1
         except Exception as e:
             logger.error(f"Error reading volume level: {e}")
@@ -193,6 +206,7 @@ def get_status():
 @require_pin
 def control_volume():
     """Control volume (set scalar level or mute/unmute) with robust keypress fallbacks."""
+    global LAST_KNOWN_VOLUME
     data = request.json or {}
     action = data.get('action')
     value = data.get('value') # percentage: 0 to 100
@@ -204,6 +218,7 @@ def control_volume():
             if action == 'set' and value is not None:
                 val_scalar = max(0.0, min(100.0, float(value))) / 100.0
                 vol_interface.SetMasterVolumeLevelScalar(val_scalar, None)
+                LAST_KNOWN_VOLUME = int(value)
                 logger.info(f"Volume set to {value}%")
             elif action == 'mute':
                 vol_interface.SetMute(1, None)
@@ -223,30 +238,37 @@ def control_volume():
     # Fallback to keypress simulation if COM / PyCaw fails
     if action == 'set' and value is not None:
         try:
-            # Estimate: zero out volume by pressing volumedown 50 times (each is 2%)
-            for _ in range(50):
-                pyautogui.press('volumedown')
-            # Increase to target volume (value / 2 steps)
-            steps = int(float(value) / 2)
-            for _ in range(steps):
-                pyautogui.press('volumeup')
-            logger.info(f"Fallback keypress: Volume approximated to {value}%")
+            target_volume = int(value)
+            diff = target_volume - LAST_KNOWN_VOLUME
+            if diff > 0:
+                steps = int(round(diff / 2)) # volumeup usually increases by 2%
+                for _ in range(steps):
+                    pyautogui.press('volumeup')
+            elif diff < 0:
+                steps = int(round(abs(diff) / 2))
+                for _ in range(steps):
+                    pyautogui.press('volumedown')
+            LAST_KNOWN_VOLUME = target_volume
+            logger.info(f"Fallback keypress: Volume changed by {diff} to target {target_volume}%")
         except Exception as e:
             logger.error(f"Fallback set volume failed: {e}")
     elif action == 'mute' or action == 'unmute' or action == 'toggle_mute':
         pyautogui.press('volumemute')
     elif action == 'up':
         pyautogui.press('volumeup')
+        LAST_KNOWN_VOLUME = min(100, LAST_KNOWN_VOLUME + 2)
     elif action == 'down':
         pyautogui.press('volumedown')
+        LAST_KNOWN_VOLUME = max(0, LAST_KNOWN_VOLUME - 2)
         
-    # Return mockup values on fallback
+    # Return values
     return jsonify({
         'success': True, 
         'fallback': True, 
-        'volume': int(value) if value is not None else 50, 
+        'volume': LAST_KNOWN_VOLUME, 
         'muted': action == 'mute'
     })
+
 
 @app.route('/api/media', methods=['POST'])
 @require_pin
