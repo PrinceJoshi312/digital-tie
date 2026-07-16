@@ -1,4 +1,4 @@
-# Digital Tie 👔
+# Digital Tie 
 ### Premium Mobile-to-PC Remote Control System
 
 <p align="center">
@@ -457,5 +457,5 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ---
 
 <p align="center">
-  Made with ❤️ by Prince Joshi and the Open Source Community.
+  Made with ❤️ by Prince Joshi.
 </p>
