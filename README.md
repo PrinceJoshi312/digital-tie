@@ -1,4 +1,4 @@
-# Digital Tie 
+# Digital Tie V1
 ### Premium Mobile-to-PC Remote Control System
 
 <p align="center">
