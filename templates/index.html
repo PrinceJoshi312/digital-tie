@@ -24,64 +24,220 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/static/images/icon-512.png">
     <link rel="apple-touch-icon" href="/static/images/icon-192.png">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- CSS -->
     <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('digital-tie-theme') || 'system';
+            const preferredDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = savedTheme === 'system' ? (preferredDark ? 'dark' : 'light') : savedTheme;
+        } catch (_) { document.documentElement.dataset.theme = 'light'; }
+    </script>
 </head>
 <body>
     <!-- Ambient Aurora Blobs -->
     <div class="aurora-blob blob-1"></div>
     <div class="aurora-blob blob-2"></div>
     <div class="aurora-blob blob-3"></div>
-    <!-- PIN Authentication Overlay -->
-    <div id="pin-overlay" class="pin-overlay">
-        <div class="pin-card glass-card">
-            <div class="pin-logo">
-                <i class="fa-solid fa-shield-halved"></i>
-                <h2>Security Access</h2>
-            </div>
-            <p>Enter the 4-digit security PIN displayed on your laptop's terminal to access the controls.</p>
-            <div class="pin-input-group">
-                <input type="password" id="pin-digit-input" maxlength="4" placeholder="••••" pattern="[0-9]*" inputmode="numeric">
-            </div>
-            <div id="pin-error" class="pin-error-msg"></div>
-            <button id="btn-submit-pin" class="btn btn-primary btn-full">Connect Device</button>
-        </div>
-    </div>
-
     <div class="app-container">
         <!-- Header -->
         <header>
-            <div class="logo">
-                <span class="logo-accent">Digital</span>Tie
+            <div class="logo" aria-label="Digital Tie">
+                <span class="logo-accent">Digital</span><span class="logo-tie">Tie</span>
             </div>
-            <div class="status-indicator">
-                <span id="status-dot" class="dot offline"></span>
-                <span id="status-text">Connecting...</span>
+            <div class="status-indicator" id="status-indicator" role="status" aria-live="polite" aria-label="Connection status: Connecting" title="Connecting">
+                <span id="status-dot" class="dot connecting" aria-label="Connecting"></span>
             </div>
         </header>
 
-        <!-- Main Dashboard Tab Navigation -->
-        <div class="tab-navigation">
-            <button class="tab-btn active" data-tab="tab-media"><i class="fa-solid fa-play"></i> Media</button>
-            <button class="tab-btn" data-tab="tab-browser"><i class="fa-solid fa-globe"></i> Browser</button>
-            <button class="tab-btn" data-tab="tab-trackpad"><i class="fa-solid fa-computer-mouse"></i> Mouse</button>
-            <button class="tab-btn" data-tab="tab-keyboard"><i class="fa-solid fa-keyboard"></i> Keypad</button>
-        </div>
+        <main class="tab-content-container remote-main">
+            <div id="screen-stage" class="screen-stage">
+<!-- Laptop Display Card -->
+                <div class="card glass-card screen-display-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-desktop"></i> Laptop Display</h3>
+                        <div class="screen-opacity-controls">
+                            <button class="opacity-btn active" data-opacity="0.9" title="Bright screen"><i class="fa-solid fa-eye"></i></button>
+                            <button class="opacity-btn" data-opacity="0.3" title="Dim Screen"><i class="fa-solid fa-eye-slash"></i></button>
+                            <button class="opacity-btn" data-opacity="0" title="Turn Off"><i class="fa-solid fa-ban"></i></button>
+                        </div>
+                    </div>
+                    <div class="screen-stage-actions">
+                        <button type="button" class="screen-action-btn" id="btn-screen-fullscreen" aria-label="Toggle screen fullscreen"><i class="fa-solid fa-expand"></i></button>
+                        <button type="button" class="screen-action-btn" id="btn-screen-popout" aria-label="Float screen preview"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+                    </div>
+                    <button type="button" class="screen-exit-fullscreen" id="btn-screen-exit-fullscreen" aria-label="Exit fullscreen"><i class="fa-solid fa-compress"></i><span>Exit</span></button>
+                    <button type="button" class="screen-return-btn" data-return-screen><i class="fa-solid fa-desktop"></i> Return to screen</button>
+                    <div class="screen-stream-container">
+                        <img id="screen-stream-img" class="screen-stream-img" src="" alt="Screen Share Stream">
+                        <div id="screen-placeholder" class="screen-placeholder">
+                            <i class="fa-solid fa-desktop"></i>
+                            <p>Screen Share Paused / Off</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <section id="tab-mouse" class="tab-pane view-pane mouse-home-view active">
+<!-- Precision Touchpad Card -->
+                <div class="card glass-card touchpad-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-fingerprint"></i> Precision Touchpad</h3>
+                    </div>
+                    
+                    <div class="mouse-surface-layout">
+                        <!-- Trackpad Area -->
+                        <div id="trackpad-area">
+                            <div class="trackpad-inner">
+                                <i class="fa-solid fa-arrows-up-down-left-right trackpad-hint-icon"></i>
+                                <p>Swipe here to move laptop mouse pointer</p>
+                                <p class="subtext">Tap to click | Double-tap to double-click</p>
+                            </div>
+                        </div>
 
-        <!-- Tab Content Containers -->
-        <main class="tab-content-container">
-            
-            <!-- Media Tab -->
-            <section id="tab-media" class="tab-pane active">
+                        <div class="scroll-strip-container">
+                            <span class="scroll-label"><i class="fa-solid fa-sort"></i> Scroll</span>
+                            <div id="scroll-strip" aria-label="Drag up or down to scroll the PC" title="Drag up to scroll down, down to scroll up; mouse wheel also works">
+                                <span class="scroll-direction-hint" aria-hidden="true"><i class="fa-solid fa-arrows-up-down"></i></span>
+                                <div class="scroll-indicator"></div>
+                            </div>
+                            <label class="scroll-sensitivity-control" for="scroll-sensitivity">
+                                <span>Speed</span>
+                                <input id="scroll-sensitivity" type="range" min="0.5" max="4" step="0.1" value="1.7" aria-label="Scroll sensitivity">
+                                <output id="scroll-sensitivity-value" for="scroll-sensitivity">1.7×</output>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Click Buttons -->
+                    <div class="trackpad-footer">
+                        <div class="click-buttons">
+                            <button id="btn-mouse-left" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Left Click</button>
+                            <button id="btn-mouse-right" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Right Click</button>
+                            <button id="btn-mouse-middle" class="mouse-btn"><i class="fa-solid fa-circle-dot"></i> Middle Click</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="tab-keyboard" class="tab-pane view-pane keyboard-home-view">
+                <div class="control-hub-heading"><span class="eyebrow">REMOTE INPUT</span><h1>Keyboard</h1><p>Open a focused control panel.</p></div>
+                <div class="keyboard-hub-grid">
+                    <button class="hub-action" data-sheet-open="sheet-text"><i class="fa-solid fa-keyboard"></i><span>Text Input</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="hub-action" data-sheet-open="sheet-quick"><i class="fa-solid fa-bolt"></i><span>Common Keys</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="hub-action" data-sheet-open="sheet-numpad"><i class="fa-solid fa-calculator"></i><span>Numpad</span><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="hub-action" data-sheet-open="sheet-media"><i class="fa-solid fa-music"></i><span>Media</span><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </section>
+            <section id="tab-browser" class="tab-pane view-pane browser-home-view">
+                <div class="control-hub-heading"><span class="eyebrow">BROWSER CONTROL</span><h1>Browser Tools</h1><p>Open pages and control browser tabs remotely.</p></div>
+                <div class="card glass-card">
+                    <div class="card-header"><h3><i class="fa-solid fa-compass"></i> Open &amp; Search</h3></div>
+                    <div class="search-form"><input type="text" id="browser-url-input" placeholder="Type URL or search query..." aria-label="URL or search query"><button id="btn-browser-open" class="btn btn-primary" type="button"><i class="fa-solid fa-arrow-right"></i> Open</button></div>
+                    <div class="quick-links">
+                        <button class="quick-link-btn" data-url="https://youtube.com"><i class="fa-brands fa-youtube" style="color: red;"></i> YouTube</button>
+                        <button class="quick-link-btn" data-url="https://netflix.com"><i class="fa-solid fa-film" style="color: #e50914;"></i> Netflix</button>
+                        <button class="quick-link-btn" data-url="https://spotify.com"><i class="fa-brands fa-spotify" style="color: #1ed760;"></i> Spotify</button>
+                        <button class="quick-link-btn" data-url="https://google.com"><i class="fa-brands fa-google" style="color: #4285f4;"></i> Google</button>
+                    </div>
+                </div>
+                <div class="card glass-card"><div class="card-header"><h3><i class="fa-solid fa-window-restore"></i> Browser Operations</h3></div>
+                    <div class="grid-controls">
+                        <button class="control-btn" data-action="new_tab"><i class="fa-solid fa-plus"></i><span>New Tab</span></button>
+                        <button class="control-btn" data-action="close_tab"><i class="fa-solid fa-xmark"></i><span>Close Tab</span></button>
+                        <button class="control-btn" data-action="prev_tab"><i class="fa-solid fa-chevron-left"></i><span>Prev Tab</span></button>
+                        <button class="control-btn" data-action="next_tab"><i class="fa-solid fa-chevron-right"></i><span>Next Tab</span></button>
+                        <button class="control-btn" data-action="scroll_up"><i class="fa-solid fa-arrow-up"></i><span>Scroll Up</span></button>
+                        <button class="control-btn" data-action="scroll_down"><i class="fa-solid fa-arrow-down"></i><span>Scroll Down</span></button>
+                        <button class="control-btn btn-double" data-action="fullscreen"><i class="fa-solid fa-expand"></i><span>Toggle Fullscreen (F11)</span></button>
+                    </div>
+                </div>
+            </section>
+            <section id="tab-more" class="tab-pane view-pane more-home-view">
+                <div class="control-hub-heading"><span class="eyebrow">MORE CONTROLS</span><h1>More</h1><p>Settings and less frequent actions.</p></div>
+                <div class="card glass-card settings-card"><h2><i class="fa-solid fa-palette"></i> Appearance</h2><label class="theme-control" for="theme-select"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span>Theme</span><select id="theme-select" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+                <div class="card glass-card settings-card"><h2><i class="fa-solid fa-computer-mouse"></i> Mouse sensitivity</h2><label class="sensitivity-control" for="mouse-sensitivity"><span>Pointer speed</span><output id="mouse-sensitivity-value" for="mouse-sensitivity">1.8×</output><input id="mouse-sensitivity" type="range" min="1" max="3" step="0.1" value="1.8" aria-label="Mouse pointer sensitivity"></label><p class="settings-help">Adjust how far the remote pointer moves with each finger movement.</p></div>
+                <div class="card glass-card settings-card">
+                    <h2><i class="fa-solid fa-lock"></i> Change Password</h2>
+                    <form id="change-password-form" class="password-change-form" autocomplete="off">
+                        <label for="current-password">Current password</label><div class="password-field"><input id="current-password" name="current_password" type="password" autocomplete="current-password" required><button type="button" class="password-visibility" data-toggle-password="current-password" aria-label="Show current password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
+                        <label for="new-password">New password</label><div class="password-field"><input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="password-visibility" data-toggle-password="new-password" aria-label="Show new password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
+                        <label for="confirm-password">Confirm new password</label><div class="password-field"><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="password-visibility" data-toggle-password="confirm-password" aria-label="Show confirmation password"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
+                        <p id="change-password-message" class="form-message" role="status" aria-live="polite"></p><button id="btn-change-password" class="btn btn-primary" type="submit">Update password</button>
+                    </form>
+                </div>
+                <div class="more-action-grid"><button class="hub-action" data-sheet-open="sheet-media"><i class="fa-solid fa-volume-high"></i><span>Media &amp; volume</span><i class="fa-solid fa-chevron-right"></i></button></div>
+                <div class="card glass-card about-card"><h2><i class="fa-solid fa-circle-info"></i> Digital Tie</h2><p>Remote control for your PC.</p><p class="connection-copy">Connection: <strong id="more-connection-state">Connecting...</strong></p><button id="btn-more-logout" class="btn btn-secondary" type="button"><i class="fa-solid fa-right-from-bracket"></i> Log out</button></div>
+            </section>
+        </main>
+
+        <div class="sheet-backdrop" id="sheet-backdrop"></div>
+        <section class="control-sheet" id="sheet-text" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sheet-text-title">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-heading"><button type="button" class="sheet-close" data-sheet-close aria-label="Close panel"><i class="fa-solid fa-arrow-left"></i></button><h2 id="sheet-text-title">Text Input</h2><span></span></div>
+            <div class="sheet-content"><!-- A. Remote Typing -->
+                <div class="card glass-card">
+                    <div class="card-header"><h3><i class="fa-solid fa-pen-nib"></i> A. Remote Typing</h3></div>
+                    <div class="typing-container">
+                        <textarea id="keyboard-text-input" placeholder="Type text here to send to your laptop..."></textarea>
+                        <button id="btn-send-text" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send Text</button>
+                    </div>
+                </div></div>
+        </section>
+        <section class="control-sheet" id="sheet-quick" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sheet-quick-title">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-heading"><button type="button" class="sheet-close" data-sheet-close aria-label="Close panel"><i class="fa-solid fa-arrow-left"></i></button><h2 id="sheet-quick-title">Quick Keys</h2><span></span></div>
+            <div class="sheet-content"><!-- B. Quick Keys -->
+                <div class="card glass-card">
+                    <div class="card-header"><h3><i class="fa-solid fa-bolt"></i> B. Quick Keys</h3></div>
+                    <div class="key-grid quick-key-grid">
+                        <button class="shortcut-btn" data-key="shift">Shift</button>
+                        <button class="shortcut-btn" data-key="ctrl">Ctrl</button>
+                        <button class="shortcut-btn" data-key="alt">Alt</button>
+                        <button class="shortcut-btn" data-key="win">Windows</button>
+                        <button class="shortcut-btn" data-key="capslock">Caps Lock</button>
+                        <button class="shortcut-btn" data-key="esc">Escape</button>
+                        <button class="shortcut-btn" data-key="backspace">Backspace</button>
+                        <button class="shortcut-btn" data-key="tab">Tab</button>
+                        <button class="shortcut-btn" data-key="enter">Enter</button>
+                        <button class="shortcut-btn" data-key="space">Space</button>
+                        <button class="shortcut-btn hotkey-btn" data-key="d" data-mod="win"><i class="fa-brands fa-windows"></i> Show Desktop</button>
+                        <button class="shortcut-btn hotkey-btn" data-key="tab" data-mod="alt"><i class="fa-solid fa-clone"></i> Switch App</button>
+                    </div>
+                </div></div>
+        </section>
+        <section class="control-sheet" id="sheet-numpad" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sheet-numpad-title">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-heading"><button type="button" class="sheet-close" data-sheet-close aria-label="Close panel"><i class="fa-solid fa-arrow-left"></i></button><h2 id="sheet-numpad-title">Numpad</h2><span></span></div>
+            <div class="sheet-content"><!-- D. Numpad -->
+                <div class="card glass-card">
+                    <div class="card-header"><h3><i class="fa-solid fa-calculator"></i> D. Numeric Keypad</h3></div>
+                    <div class="numpad-grid">
+                        <button class="shortcut-btn" data-key="numlock">Num Lock</button>
+                        <button class="shortcut-btn" data-key="divide">/</button>
+                        <button class="shortcut-btn" data-key="multiply">*</button>
+                        <button class="shortcut-btn" data-key="subtract">−</button>
+                        <button class="shortcut-btn" data-key="num7">7</button>
+                        <button class="shortcut-btn" data-key="num8">8</button>
+                        <button class="shortcut-btn" data-key="num9">9</button>
+                        <button class="shortcut-btn numpad-add" data-key="add">+</button>
+                        <button class="shortcut-btn" data-key="num4">4</button>
+                        <button class="shortcut-btn" data-key="num5">5</button>
+                        <button class="shortcut-btn" data-key="num6">6</button>
+                        <button class="shortcut-btn" data-key="num1">1</button>
+                        <button class="shortcut-btn" data-key="num2">2</button>
+                        <button class="shortcut-btn" data-key="num3">3</button>
+                        <button class="shortcut-btn numpad-zero" data-key="num0">0</button>
+                        <button class="shortcut-btn" data-key="decimal">.</button>
+                        <button class="shortcut-btn numpad-enter" data-key="enter">Enter</button>
+                    </div>
+                </div></div>
+        </section>
+        <section class="control-sheet" id="sheet-media" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sheet-media-title">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-heading"><button type="button" class="sheet-close" data-sheet-close aria-label="Close panel"><i class="fa-solid fa-arrow-left"></i></button><h2 id="sheet-media-title">Media</h2><span></span></div>
+            <div class="sheet-content">
                 <!-- Volume Card -->
                 <div class="card glass-card">
                     <div class="card-header">
@@ -111,131 +267,16 @@
                         <button id="btn-media-next" class="media-btn"><i class="fa-solid fa-forward-step"></i></button>
                     </div>
                 </div>
-            </section>
+</div>
+        </section>
 
-            <!-- Browser Tab -->
-            <section id="tab-browser" class="tab-pane">
-                <!-- Quick Browser Actions -->
-                <div class="card glass-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-compass"></i> Open & Search</h3>
-                    </div>
-                    <div class="search-form">
-                        <input type="text" id="browser-url-input" placeholder="Type URL or search query...">
-                        <button id="btn-browser-open" class="btn btn-primary"><i class="fa-solid fa-arrow-right"></i> Open</button>
-                    </div>
-                    <div class="quick-links">
-                        <button class="quick-link-btn" data-url="https://youtube.com"><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube</button>
-                        <button class="quick-link-btn" data-url="https://netflix.com"><i class="fa-solid fa-film" style="color: #e50914;"></i> Netflix</button>
-                        <button class="quick-link-btn" data-url="https://spotify.com"><i class="fa-brands fa-spotify" style="color: #1ed760;"></i> Spotify</button>
-                        <button class="quick-link-btn" data-url="https://google.com"><i class="fa-brands fa-google" style="color: #4285f4;"></i> Google</button>
-                    </div>
-                </div>
-
-                <!-- Tab & Page Controls -->
-                <div class="card glass-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-window-restore"></i> Browser Operations</h3>
-                    </div>
-                    <div class="grid-controls">
-                        <button class="control-btn" data-action="new_tab"><i class="fa-solid fa-plus"></i><span>New Tab</span></button>
-                        <button class="control-btn" data-action="close_tab"><i class="fa-solid fa-xmark"></i><span>Close Tab</span></button>
-                        <button class="control-btn" data-action="prev_tab"><i class="fa-solid fa-chevron-left"></i><span>Prev Tab</span></button>
-                        <button class="control-btn" data-action="next_tab"><i class="fa-solid fa-chevron-right"></i><span>Next Tab</span></button>
-                        <button class="control-btn" data-action="scroll_up"><i class="fa-solid fa-arrow-up"></i><span>Scroll Up</span></button>
-                        <button class="control-btn" data-action="scroll_down"><i class="fa-solid fa-arrow-down"></i><span>Scroll Down</span></button>
-                        <button class="control-btn btn-double" data-action="fullscreen"><i class="fa-solid fa-expand"></i><span>Toggle Fullscreen (F11)</span></button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Trackpad Tab -->
-            <section id="tab-trackpad" class="tab-pane">
-                <!-- Laptop Display Card -->
-                <div class="card glass-card screen-display-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-desktop"></i> Laptop Display</h3>
-                        <div class="screen-opacity-controls">
-                            <button class="opacity-btn" data-opacity="0.9" title="Full Screen"><i class="fa-solid fa-eye"></i></button>
-                            <button class="opacity-btn active" data-opacity="0.3" title="Dim Screen"><i class="fa-solid fa-eye-slash"></i></button>
-                            <button class="opacity-btn" data-opacity="0" title="Turn Off"><i class="fa-solid fa-ban"></i></button>
-                        </div>
-                    </div>
-                    <div class="screen-stream-container">
-                        <img id="screen-stream-img" class="screen-stream-img" src="" alt="Screen Share Stream">
-                        <div id="screen-placeholder" class="screen-placeholder">
-                            <i class="fa-solid fa-desktop"></i>
-                            <p>Screen Share Paused / Off</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Precision Touchpad Card -->
-                <div class="card glass-card touchpad-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-fingerprint"></i> Precision Touchpad</h3>
-                    </div>
-                    
-                    <!-- Trackpad Area -->
-                    <div id="trackpad-area">
-                        <div class="trackpad-inner">
-                            <i class="fa-solid fa-arrows-up-down-left-right trackpad-hint-icon"></i>
-                            <p>Swipe here to move laptop mouse pointer</p>
-                            <p class="subtext">Tap to click | Double-tap to double-click</p>
-                        </div>
-                    </div>
-
-                    <!-- Scroll Strip + Buttons -->
-                    <div class="trackpad-footer">
-                        <div class="click-buttons">
-                            <button id="btn-mouse-left" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Left Click</button>
-                            <button id="btn-mouse-right" class="mouse-btn"><i class="fa-solid fa-mouse-pointer"></i> Right Click</button>
-                        </div>
-                        <div class="scroll-strip-container">
-                            <span class="scroll-label"><i class="fa-solid fa-sort"></i> Scroll Wheel Strip</span>
-                            <div id="scroll-strip">
-                                <div class="scroll-indicator"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Keyboard Tab -->
-            <section id="tab-keyboard" class="tab-pane">
-                <!-- Text Typing -->
-                <div class="card glass-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-pen-nib"></i> Remote Typing</h3>
-                    </div>
-                    <div class="typing-container">
-                        <textarea id="keyboard-text-input" placeholder="Type text here to send to your laptop..."></textarea>
-                        <button id="btn-send-text" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send Text</button>
-                    </div>
-                </div>
-
-                <!-- Navigation & Hotkeys -->
-                <div class="card glass-card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-arrow-pointer"></i> OS Shortcuts</h3>
-                    </div>
-                    <div class="shortcut-buttons">
-                        <button class="shortcut-btn" data-key="space"><i class="fa-solid fa-space-shuttle"></i> Spacebar</button>
-                        <button class="shortcut-btn" data-key="enter"><i class="fa-solid fa-turn-down fa-rotate-90"></i> Enter</button>
-                        <button class="shortcut-btn" data-key="escape">Esc</button>
-                        <button class="shortcut-btn" data-key="backspace"><i class="fa-solid fa-backspace"></i> Backspace</button>
-                    </div>
-                    <div class="shortcut-buttons modifier-group">
-                        <button class="shortcut-btn hotkey-btn" data-key="d" data-mod="win"><i class="fa-brands fa-windows"></i> Show Desktop</button>
-                        <button class="shortcut-btn hotkey-btn" data-key="tab" data-mod="alt"><i class="fa-solid fa-clone"></i> Switch App (Alt+Tab)</button>
-                    </div>
-                </div>
-            </section>
-
-        </main>
-        
-        <!-- Footer -->
-        <footer>
+        <nav class="bottom-navigation" aria-label="Main navigation">
+            <button class="tab-btn active" data-tab="tab-mouse"><i class="fa-solid fa-computer-mouse"></i><span>Mouse</span></button>
+            <button class="tab-btn" data-tab="tab-keyboard"><i class="fa-solid fa-keyboard"></i><span>Keyboard</span></button>
+            <button class="tab-btn" data-tab="tab-browser" aria-label="Browser Tools"><i class="fa-solid fa-globe"></i><span>Browser Tools</span></button>
+            <button class="tab-btn" data-tab="tab-more"><i class="fa-solid fa-ellipsis"></i><span>More</span></button>
+        </nav>
+        <footer class="app-footer">
             <p>Digital Tie Remote Control &bull; Status: <span id="footer-status-label">Offline</span></p>
         </footer>
     </div>

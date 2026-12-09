@@ -47,10 +47,24 @@ Desktop.ini
 
 # Local server log files
 *.log
+*.etl
+*-converted.txt
+wfp-state.xml
 
 # Private configurations
 config.json
+.digital_tie_auth.json*
+capacitor.config.json
 
 # Node & Build directories
 node_modules/
-www/
+www/*
+!www/index.html
+android/.gradle/
+android/build/
+android/app/build/
+android-app/
+launcher-repair-backup-*/
+launcher-repair-candidate-*/
+
+# Example auth/config files remain publishable; only real local files are excluded.

@@ -1,461 +1,277 @@
 # Digital Tie V1
-### Premium Mobile-to-PC Remote Control System
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python Version" />
-  <img src="https://img.shields.io/badge/Flask-3.0%2B-black?style=for-the-badge&logo=flask&logoColor=white" alt="Flask Framework" />
-  <img src="https://img.shields.io/badge/Socket.io-4.0%2B-black?style=for-the-badge&logo=socket.io&logoColor=white" alt="Socket.io" />
-  <img src="https://img.shields.io/badge/Capacitor-8.0%2B-blue?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor" />
-  <img src="https://img.shields.io/badge/Android-Native-green?style=for-the-badge&logo=android&logoColor=white" alt="Android Support" />
-  <img src="https://img.shields.io/badge/PWA-Installable-purple?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Support" />
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-blue?style=for-the-badge&logo=windows&logoColor=white" alt="Windows Support" />
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License" />
-  <img src="https://img.shields.io/github/stars/PrinceJoshi312/digital-tie?style=for-the-badge&color=gold" alt="GitHub Stars" />
-  <img src="https://img.shields.io/github/forks/PrinceJoshi312/digital-tie?style=for-the-badge&color=blue" alt="GitHub Forks" />
-</p>
+Digital Tie is a self-hosted remote control for a Windows PC. Open its web interface on a phone connected to the same local network to use a trackpad, keyboard, browser controls, media keys, system volume controls, and a live screen preview.
 
----
+The PC serves the interface and performs the requested input actions. There is no hosted relay or account service in the application. The default setup uses plain HTTP on a trusted LAN, so it is not suitable for an untrusted network or direct Internet exposure.
 
-## 🌟 Introduction & Motivation
+## Contents
 
-**Digital Tie** is a modern cross-platform remote control system that transforms any smartphone into a powerful wireless controller for Windows PCs over a local Wi-Fi network.
+- [Features](#features)
+- [Architecture](#architecture)
+- [Requirements](#requirements)
+- [Windows host setup](#windows-host-setup)
+- [Phone setup](#phone-setup)
+- [PWA installation](#pwa-installation)
+- [Optional Android wrapper](#optional-android-wrapper)
+- [Startup behavior](#startup-behavior)
+- [Security and privacy](#security-and-privacy)
+- [Troubleshooting](#troubleshooting)
+- [Project structure](#project-structure)
+- [Testing and development](#testing-and-development)
+- [Limitations and roadmap](#limitations-and-roadmap)
+- [License and contributions](#license-and-contributions)
 
-### Why Digital Tie?
-In a world saturated with commercial remote-control apps that require constant cloud connectivity, subscription sign-ups, and email registration—all while displaying intrusive ads and tracking your inputs—we built a local-first, privacy-respecting alternative. 
+## Features
 
-Digital Tie is designed for developers, creators, and power users who want:
-*   ⚡ **Low Latency & High Speed**: Mouse tracking and keyboard inputs respond in sub-10ms ranges, creating a fluid, desktop-like experience.
-*   🔄 **Real-Time Communication**: Uses WebSockets (via Socket.IO) for bi-directional state sync, enabling instant screenshots and system volume adjustments.
-*   📱 **Mobile-First Interface**: An elegant glassmorphic dark-mode dashboard tailored specifically for mobile viewports.
-*   🤖 **Native Android Support**: Equipped with a Capacitor native wrapper for full-screen integration, system back button support, and auto-connection.
-*   🌐 **Installable PWA**: Features standard progressive web app scripts to install directly onto Android and iOS home screens without compiling code.
-*   🔒 **Privacy-First (LAN)**: Complete independence from external servers, accounts, or clouds. All network traffic, clicks, keystrokes, and screen frames remain strictly on your local Wi-Fi router.
+| Feature | Current behavior |
+| --- | --- |
+| Mouse / trackpad | Relative pointer movement, left/right/middle click, and a scroll strip. |
+| Screen preview | Authenticated multipart screen stream, shown alongside the control panes. |
+| Keyboard | Text entry, common keys, navigation/function keys, and a physical-style numpad. |
+| Press and hold | Pointer holds are released on cancellation/visibility changes. Backspace and the supported repeatable keys use server-authorized repeated key presses while held. |
+| Browser tools | Open a URL or search and send browser tab, fullscreen, and scroll shortcuts to the PC. |
+| Media | Play/pause, previous, next, and mute/volume-key fallbacks. |
+| System volume | Windows Core Audio through PyCaw when available; keyboard fallback is used when supported. Device/API availability can vary. |
+| Authentication | Server-side owner password/PIN verification, session cookies, login rate limiting, logout, and password change. |
+| Appearance | Light, Dark, and System themes with a responsive phone-oriented interface. |
+| PWA assets | Web manifest and a service worker that caches same-origin static assets only. Protected pages and APIs still require the server. |
 
----
-
-## 📸 Screenshots
-
-*Visualize your remote desktop control setup with our tailored module layout.*
-
-| Hero Screenshot | Dashboard |
-| :---: | :---: |
-| ![Hero Screenshot](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/hero.png) | ![Dashboard](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/dashboard.png) |
-
-| Trackpad & Mouse | Media Controls |
-| :---: | :---: |
-| ![Trackpad](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/trackpad.png) | ![Media Controls](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/media.png) |
-
-| Keyboard & Input | Android App Portal |
-| :---: | :---: |
-| ![Keyboard](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/keyboard.png) | ![Android App](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/android_app.png) |
-
-| Real-Time Screen Sharing |
-| :---: |
-| ![Screen Sharing](https://raw.githubusercontent.com/PrinceJoshi312/digital-tie/main/assets/screenshots/screen_sharing.png) |
-
----
-
-## ❓ Why Choose Digital Tie?
-
-How does Digital Tie compare against existing remote solutions? Here is a breakdown of key differentiators:
-
-| Feature Comparison | Digital Tie | Unified Remote | KDE Connect | Bluetooth Remotes |
-| :--- | :---: | :---: | :---: | :---: |
-| **Open Source** | **Yes (MIT)** | No | Yes (GPL) | No |
-| **No Account Required** | **Yes** | No | Yes | Yes |
-| **Local Only (No Cloud)** | **Yes** | Yes / Optional Cloud | Yes | Yes (Bluetooth range) |
-| **Zero Telemetry / Ads** | **Yes** | No (Heavy Ads / Paywalls) | Yes | Yes |
-| **No Heavy Client Install** | **Yes (PWA Option)** | No (Requires client app) | No (Requires desktop pkg) | No (Requires pairing/hardware) |
-| **Real-Time Screen Share** | **Yes (Socket.IO)** | Paid Extra | No | No |
-| **Customization** | **Easy (HTML/JS/Python)** | Complex | Complex | None |
-
-*   **Browser-Based & Lightweight**: No need to install complex clients; open a local URL on any modern mobile browser.
-*   **Privacy-First & Local-Only**: Digital Tie does not talk to external servers. No telemetry, no logs, and no input data ever leaves your router.
-*   **No Accounts / Paywalls**: No subscription warnings, no registration, and no ads. Just scan, enter your PIN, and start controlling.
-*   **Extensible**: Written in pure Python on the backend and standard Javascript on the frontend, making it trivial to add custom remote buttons, custom hotkeys, or macros.
-
----
-
-## 🏗️ Architecture
-
-Digital Tie uses a unified codebase where both the **Native Android App (Capacitor)** wrapper and the **PWA Web App** run on top of the exact same Python-Flask backend APIs.
+## Architecture
 
 ```mermaid
-graph TD
-    subgraph Client ["Client Device (Smartphone)"]
-        direction TB
-        AndroidApp["Android App (Capacitor wrapper)"] -->|Loads viewport| WebView["System WebView Container"]
-        PWA["Progressive Web App"] -->|Loads URL| Browser["Mobile Browser (Chrome/Safari)"]
-        WebView -->|Interactions| WebUI["Glassmorphic UI (HTML/CSS/JS)"]
-        Browser -->|Interactions| WebUI
-    end
-
-    subgraph Server ["Laptop Server (Windows PC)"]
-        direction TB
-        Flask["Flask Server (WSGI)"] -->|Serves Web Assets| WebUI
-        FlaskIO["Flask-SocketIO Server"] <==>|Bi-directional WebSockets| WebUI
-        
-        FlaskIO -->|Mouse/Keys Emulation| PAG["PyAutoGUI Driver"]
-        FlaskIO -->|Ultra-Fast Capture| MSS["MSS Screen Grab Engine"]
-        
-        Flask -->|REST APIs| REST["REST Endpoints"]
-        REST -->|Audio Engine| PyCaw["PyCaw (Core Audio API)"]
-        REST -->|Browser Ops| WB["Webbrowser API"]
-    end
-
-    subgraph OS ["Operating System & Hardware"]
-        PAG -->|Keystrokes / Clicks| WinAPI["Windows OS APIs"]
-        MSS -->|Buffer Capture| WinAPI
-        PyCaw -->|COM Interfaces| WinAPI
-        WinAPI -->|Hardware Direct Control| Desktop["System Inputs & Audio Output"]
-    end
-
-    classDef clientStyle fill:#1e1e2e,stroke:#cba6f7,stroke-width:2px,color:#cdd6f4;
-    classDef serverStyle fill:#181825,stroke:#89b4fa,stroke-width:2px,color:#cdd6f4;
-    classDef osStyle fill:#11111b,stroke:#f38ba8,stroke-width:2px,color:#cdd6f4;
-    class Client clientStyle;
-    class Server serverStyle;
-    class OS osStyle;
+flowchart LR
+  Phone[Phone browser or optional Capacitor WebView] -->|HTTP page, static assets, screen stream| Flask[Windows Flask application]
+  Phone <-->|Authenticated Socket.IO input events| Socket[Flask-SocketIO]
+  Phone -->|Authenticated REST controls| Flask
+  Flask --> Input[PyAutoGUI keyboard and mouse]
+  Flask --> Audio[PyCaw / Windows audio]
+  Flask --> Capture[MSS + Pillow screen capture]
+  Input --> Desktop[Windows desktop]
+  Audio --> Desktop
+  Capture --> Phone
 ```
 
-> [!NOTE]  
-> **Unified Backend Architecture**: Both standard web clients and the native Android wrapper hit the same endpoints. The Flask server serves static assets and processes REST APIs while the Socket.IO server processes high-frequency coordinate events, resulting in zero latency gaps between platforms.
+The Flask app serves the login page, dashboard, APIs, and screen stream. Socket.IO carries high-frequency pointer and keyboard events. PyAutoGUI performs input actions on the host desktop. MSS captures the screen and Pillow encodes preview frames. The application is intended for a Windows host; Android and iOS are clients.
 
----
+## Requirements
 
-## 📂 Project Structure
+### Windows host
 
-Below is the directory tree of the Digital Tie workspace:
+- Windows 10 or Windows 11 is the intended host. The current project environment was verified on Windows with Python **3.13.14**; other combinations have not been tested in this release.
+- Python 3.13.x and Git.
+- A phone and PC on the same Wi-Fi/LAN for the normal setup.
+- A desktop session available for PyAutoGUI input and screen capture.
 
-```text
-Digital_Tie/
-├── android/                 # Native Android project generated by Capacitor
-├── android-app/             # Android companion app source (with settings, Wake-on-LAN UI)
-├── app.py                   # Main Flask application and server entrypoint
-├── capacitor.config.json    # Capacitor configuration file
-├── config.json              # Optional server settings (port, PIN, etc.)
-├── package.json             # Node dependencies and project definition
-├── static/                  # Static assets served by the Flask backend
-│   ├── css/                 # Glassmorphic stylesheets
-│   ├── images/              # Icon sets and images for PWA manifest
-│   ├── js/                  # Socket.io client and main frontend JS
-│   └── manifest.json        # PWA configuration metadata
-├── sw.js                    # Service Worker script for offline asset caching
-├── templates/               # HTML template files
-│   └── index.html           # Main remote control web interface
-└── README.md                # Project documentation
+`requirements.txt` pins the direct Python dependencies from the working V1 environment. PyAutoGUI and PyCaw integration are Windows-oriented.
+
+### Optional Android APK build
+
+- Node.js **22 or newer** and npm, as required by the locked Capacitor CLI.
+- Android Studio and the Android SDK versions required by the checked-in Gradle project. The current project uses Android Gradle Plugin 8.13.0, Gradle 8.14.3, minimum SDK 24, and compile/target SDK 36.
+- An Android device to install and exercise the APK.
+
+A native APK is optional. The phone browser is the normal client. The current Android folder is a thin Capacitor WebView wrapper; it does not add a separate remote-control backend.
+
+## Windows host setup
+
+### 1. Install and verify Python and Git
+
+Install Python 3.13 and Git for Windows. In PowerShell, check:
+
+```powershell
+py -3.13 --version
+git --version
 ```
 
-### Directory Breakdown
-*   **`android/`**: Contains the native Gradle project files mapped by Capacitor. Android Studio uses this directory to build and deploy the WebView APK wrapper.
-*   **`android-app/`**: A native Android companion project equipped with settings (to store custom IPs and MAC addresses) and a custom Wake-on-LAN UDP engine.
-*   **`static/`**: Houses all asset files served to client browsers, including styles (`css/style.css`), libraries, and icons.
-*   **`static/manifest.json`**: Provides PWA config criteria like theme colors and shortcuts.
-*   **`templates/index.html`**: The single-page app template built using glassmorphism styling.
-*   **`app.py`**: The server coordinator. Bootstraps Flask, initiates Flask-SocketIO, configures system dependencies, and listens on port `5000` (or your configured port).
-*   **`sw.js`**: The service worker, running on the client browser. It caches the static assets (`index.html`, styles, client scripts) locally to ensure instant loads.
+The tested environment reports Python 3.13.14.
 
----
+### 2. Clone the repository
 
-## 📋 Features & Status Matrix
-
-| Feature | Status | Technology Behind It | Description |
-| :--- | :---: | :--- | :--- |
-| **Virtual Trackpad** | ✅ | HTML5 Touch API & PyAutoGUI | Slide finger to move cursor, tap to click, double tap, scroll strip. |
-| **Screen Sharing** | ✅ | `mss` & Pillow & Multipart HTTP | Real-time viewport preview of laptop desktop on the trackpad. |
-| **System Volume** | ✅ | PyCaw & Windows Core Audio APIs | Drag slider to adjust host volume; includes dynamic COM thread init. |
-| **Media Controls** | ✅ | PyAutoGUI Keyboard Emulation | Toggle Play/Pause, Next Track, Previous Track, Volume Mute fallbacks. |
-| **Browser Control** | ✅ | Python Webbrowser & Keystroke Hotkeys | Launch links, google queries, trigger F11, close/switch browser tabs. |
-| **Keyboard Typing** | ✅ | PyAutoGUI write buffer strings | Type text in mobile textarea and pipe it straight to active cursor. |
-| **PIN Authentication**| ✅ | Session Tokens & `localStorage` | Authenticates connections to prevent unauthorized LAN control. |
-| **PWA Installability**| ✅ | HTML5 Service Workers & Web App Manifest| Launch without browser address bars directly from home screen. |
-| **Android App** | ✅ | Capacitor WebView Wrapper | Lightweight standalone wrapper with back button support. |
-| **Offline Assets** | ✅ | Service Worker Cache API | Core styling, fonts, and script interfaces load with zero latency. |
-
-<details>
-<summary>🔍 Click to Expand Technical Implementation Details</summary>
-
-### 🖱️ 1. Virtual Trackpad (Mouse Emulation)
-*   **Touch Movements**: Moves the laptop mouse pointer smoothly by listening to HTML5 Touch API events (`touchstart`, `touchmove`, `touchend`) and computing relative drag offsets (`dx`/`dy`).
-*   **Tap Gestures**: Emulates a standard left-click on a single quick tap, and a double-click on a rapid double-tap.
-*   **Dedicated Click Buttons**: Features physical Left Click and Right Click buttons at the bottom of the trackpad to guarantee click events on all mobile browser engines.
-*   **Scroll Zone Strip**: Features a tactile vertical scroll strip on the right side of the trackpad to scroll pages or documents up/down.
-
-### 🖥️ 2. Real-Time Screen Sharing
-*   **Low-Latency Performance**: Powered by `mss` (Multi-System Screenshot library) which captures the screen in under 15ms.
-*   **Resource Optimization**: Screenshots are resized using Pillow (`Image.thumbnail`) and compressed to a low-bitrate JPEG format to conserve bandwidth.
-*   **Smart Socket Lifecycle Management**: The screen stream connection (`/api/screen_stream`) is **only active when you are viewing the Trackpad tab**. The moment you switch tabs, lock your phone, or close the page, the HTTP multipart connection terminates. The server detects the disconnect and instantly halts screenshot capture, bringing screen-sharing CPU usage to **0%**.
-*   **Adjustable Opacity Controls**: Buttons at the top of the trackpad card allow you to toggle the screen share between **Full Screen** (90% opacity), **Dim Screen** (30% opacity watermark for better swipe visibility), and **Off** (stops the capture engine).
-
-### 🔊 3. System Volume & Media
-*   **Direct Windows Audio API Integration**: Uses `pycaw` to communicate directly with the Windows Endpoint Volume interface, enabling precise slider adjustments and master mute toggling.
-*   **Flask Multi-Threading COM Fix**: Resolves common Windows COM errors in web frameworks by dynamically calling `comtypes.CoInitialize()` at the beginning of each audio request thread.
-*   **Input Throttling**: The volume slider is throttled to send a maximum of 1 request per 100ms as you drag, preventing server request bottlenecks.
-*   **Fail-Safe Keyboard Emulation**: If the system's audio drivers fail to load or interact with `pycaw`, the server automatically falls back to emulating multimedia keys (`volumeup`, `volumedown`, `volumemute`).
-
-### 🌐 4. Browser Automation & Operations
-*   **Open & Search**: Type a URL or keyword and press Open. The server automatically prefixes `https://` or converts the search query into a Google Search URL, opening it in your laptop's default browser.
-*   **Quick Launcher Links**: Pre-configured buttons to launch YouTube, Netflix, Spotify, and Google.
-*   **Tab Management Shortcuts**: Remote buttons to trigger `Ctrl+T` (New Tab), `Ctrl+W` (Close Tab), `Ctrl+Tab` (Next Tab), `Ctrl+Shift+Tab` (Previous Tab), F11 (Toggle Fullscreen), and page scrolls.
-
-### ⌨️ 5. Remote Keyboard & OS Shortcuts
-*   **Text Typing**: Enter text into the textarea and press Send Text. The server writes the entire string onto your laptop cursor using PyAutoGUI.
-*   **Hotkeys**: Remote buttons to simulate essential Windows operations, such as **Show Desktop** (`Win+D`) and **Switch App** (`Alt+Tab`).
-
-### 🔒 6. PIN Access Security
-*   To prevent unauthorized users on your local network (roommates, family, shared Wi-Fi) from controlling your laptop, all REST and WebSocket connections are blocked by default.
-*   The server uses a static or randomly generated PIN. The client must authenticate against `/api/auth` to receive access.
-*   The validated PIN is stored in the mobile browser's `localStorage` so you do not have to type it on every connection, unless the server is restarted.
-</details>
-
----
-
-## 🤖 Android App Wrapper (Capacitor)
-
-Digital Tie features a dedicated Android companion application wrapper built using **Capacitor**. 
-
-### Key Advantages
-*   **Immersive Display**: Launches in native full-screen mode, hiding browser address search bars (zero browser chrome layout).
-*   **System Integration**: Handles Android back-button navigations seamlessly, allowing users to return to screens or settings.
-*   **Wake-on-Lan (WoL) Integration**: Equipped with settings and custom UDP socket scripts to wake up sleeping laptops on demand.
-*   **Persistent Configuration**: Saves custom Server IP Addresses and MAC coordinates locally.
-
-### Native Android Deployment & Build
-To build the APK file locally on your system:
-
-#### 1. Setup Dependencies & Sync
-Navigate to the root directory and synchronize Capacitor configuration:
-```bash
-# Install NPM packages
-npm install
-
-# Synchronize resources and copy web layouts to the Android assets directory
-npx cap sync
+```powershell
+git clone https://github.com/PrinceJoshi312/digital-tie.git
+cd digital-tie
 ```
 
-#### 2. Build via Android Studio (Recommended)
-```bash
-# Open the Android project in Android Studio
+### 3. Create the virtual environment and install dependencies
+
+```powershell
+py -3.13 -m venv venv
+.\venv\Scripts\python.exe -m pip install --upgrade pip
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Using the interpreter path directly avoids PowerShell activation-policy changes.
+
+### 4. Create private authentication configuration
+
+The app has **no default PIN**. It will not start without a valid local `.digital_tie_auth.json` file. Copy the example and replace both placeholders with private values:
+
+```powershell
+Copy-Item .digital_tie_auth.example.json .digital_tie_auth.json
+notepad .digital_tie_auth.json
+```
+
+Choose a unique owner password/PIN. Generate a strong Flask signing key in a local terminal with:
+
+```powershell
+.\venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Paste that output into `secret_key`, save the file, and do not share or commit it. The example file is deliberately not a usable credential. The real auth file is ignored by Git. The initial owner PIN is stored locally in this file; after using **Change Password**, the app stores a one-way scrypt password hash instead.
+
+### 5. Optional port configuration
+
+Port 5000 is the default. To change it, copy the safe example and edit `port`:
+
+```powershell
+Copy-Item config.example.json config.json
+notepad config.json
+```
+
+`config.json` is local-only and may contain only the server port. Authentication belongs in `.digital_tie_auth.json`, not `config.json`.
+
+### 6. Start V1
+
+From the project directory:
+
+```powershell
+.\venv\Scripts\python.exe app.py
+```
+
+Keep the process running. The console prints the current LAN URL. Open `http://127.0.0.1:5000/login` on the PC to check the login page. The app binds to `0.0.0.0` so a phone can reach it; restrict access with Windows Firewall to the trusted Private network profile.
+
+On first access, allow the app through Windows Firewall only for a network profile you trust. Do not allow it on Public networks. Find the PC's Wi-Fi IPv4 address with:
+
+```powershell
+ipconfig
+```
+
+Use the IPv4 address shown for the connected Wi-Fi adapter. Do not use `127.0.0.1` on the phone.
+
+## Phone setup
+
+1. Connect the phone and PC to the same trusted Wi-Fi/LAN.
+2. Find the PC's Wi-Fi IPv4 address with `ipconfig` on the PC.
+3. On the phone, open `http://<PC-LAN-IPv4>:5000/login` (or the configured port).
+4. Sign in using the owner password/PIN created on the PC.
+5. Select Mouse, Keyboard, Browser Tools, or More. Keep the PC awake and its desktop session available while sending input.
+6. If the PC's address changes, use its new Wi-Fi IPv4 address in the phone browser.
+
+The remote keyboard and mouse send real input to the PC's focused desktop. Check which PC application has focus before using them.
+
+## PWA installation
+
+The project includes a web manifest and service worker. The service worker caches static same-origin assets only; it does not cache the dashboard, login result, APIs, screen stream, or Socket.IO responses. Offline use cannot authenticate or control the PC.
+
+PWA installation generally requires a secure browser context. The default LAN setup is HTTP, and service-worker/PWA installation can be unavailable on a phone for an HTTP LAN address. If the browser offers **Install app** or **Add to Home Screen**, it can be used, but this path has not been verified across Android/iOS browsers. On iPhone, Safari's **Share → Add to Home Screen** may add a shortcut; that does not provide offline control.
+
+## Optional Android wrapper
+
+The checked-in `android/` directory is the current Capacitor project. Its server URL must point to your PC, not the example address. The private `capacitor.config.json` is not published; start from the sanitized example:
+
+```powershell
+npm ci
+Copy-Item capacitor.config.example.json capacitor.config.json
+notepad capacitor.config.json
+```
+
+Replace `192.168.1.10` in `server.url` with the PC's current LAN IPv4 address. Then synchronize and open Android Studio:
+
+```powershell
+npx cap sync android
 npx cap open android
 ```
-1.  Let Android Studio load and sync files (it will download Gradle and Android SDK configurations in the background).
-2.  In the top menu, go to **Build** > **Build Bundle(s) / APK(s)** > **Build APK(s)**.
-3.  Once compiled, a notification will appear. Click **Locate** to copy `app-debug.apk` to your phone.
 
-#### 3. Online Cloud Builder Fallback
-If you do not want to install Android Studio, you can push the project directory to a private GitHub repository and hook it up to services like Expo Application Services (EAS) or GitHub Actions workflows configured for Gradle builds.
+In Android Studio, build a debug APK using **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Install that APK on the phone, keep the PC server running, and sign in normally. This wrapper uses cleartext HTTP to reach the configured LAN URL. Do not use it on an untrusted network.
 
----
+The checked-in Capacitor/Gradle configuration was inspected, but an APK build and device test were not performed for this release. The legacy `android-app/` prototype is not the supported Capacitor client and is excluded from the current release candidate.
 
-## ⚙️ Setup & Installation
+## Startup behavior
 
-Follow the installation guide for your preferred client platform and backend setup:
+For a normal manual start, use the command in [Windows host setup](#6-start-v1). The project does not ship a portable automatic-startup installer. The current machine's Windows Startup entry and Task Scheduler task are local configuration and are not part of this repository. `digital_tie_launcher.vbs` expects the optional per-user task named **Digital Tie V1 Host**; a fresh clone can use the manual Python command above.
 
-### Prerequisites
-*   A laptop running **Windows 10/11**.
-*   **Python 3.12+** installed on the laptop.
-*   Both the laptop and phone connected to the **same Wi-Fi router**.
+## Security and privacy
 
----
+- Login and authorization are enforced by the Flask server. The PIN is not embedded in the dashboard or stored in browser localStorage.
+- Session and one-use dashboard-grant cookies are HttpOnly and SameSite=Strict. They are marked Secure for HTTPS requests (or when `DIGITAL_TIE_COOKIE_SECURE` is enabled). The default LAN deployment is HTTP, so traffic is not encrypted by TLS.
+- A successful login authorizes one dashboard load with a 60-second one-use grant. A later dashboard reload/direct load requires the owner to sign in again. Sessions have an eight-hour maximum lifetime and are held in memory; restarting the server invalidates them.
+- Failed logins are rate-limited to five attempts per source address in a 15-minute window. This counter is in memory and resets on server restart.
+- Logout and password changes revoke the active session. Password changes require the current password, a same-origin request, and a new password of 8–128 characters; the new credential is stored as a scrypt hash.
+- Protected REST routes, screen streaming, and Socket.IO require an authenticated server-side session. Socket.IO uses the HttpOnly session cookie and releases held keys when a client disconnects.
+- The server listens on all interfaces (`0.0.0.0`) for LAN access. Use a trusted network, allow only the Private firewall profile, and do not configure router port forwarding.
+- The default setup is HTTP and does not provide TLS. Anyone able to observe traffic on the LAN may be able to observe it. Do not use an untrusted/shared network for remote control.
+- The dashboard loads Font Awesome styles from cdnjs for icons, so a client may contact that CDN. No claim of zero third-party requests is made.
+- PyAutoGUI's failsafe is enabled. Moving the host pointer to a screen corner triggers its failsafe behavior.
 
-### 💻 Windows Host Server Setup
+## Troubleshooting
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/PrinceJoshi312/digital-tie.git
-   cd digital-tie
-   ```
+| Problem | Checks |
+| --- | --- |
+| Phone cannot reach the PC | Confirm both devices share the same LAN, use the PC Wi-Fi IPv4 address (not `127.0.0.1`), check the configured port, and allow the app only on the trusted Private firewall profile. Guest Wi-Fi/client isolation can block device-to-device traffic. |
+| Port 5000 is occupied | Check for another server before starting V1. Stop only a process you have identified as V1; do not terminate unknown processes. Or set a different `port` in local `config.json`. |
+| Invalid PIN/password | Use the credential in the local auth file. There is no default PIN. If the password was changed, the old PIN no longer works; do not replace the auth file unless you understand the recovery consequences. |
+| Python dependency errors | Confirm `py -3.13 --version`, recreate only a new venv if appropriate, and install from `requirements.txt`. `pip check` can report incompatible installed packages. |
+| Screen preview is blank/stale | Keep the server and desktop session active; reload after signing in again. Screen access is server-authenticated and is not available offline. |
+| Volume control unavailable | Confirm Windows exposes an active audio endpoint. PyCaw availability varies by device/driver; media volume keys may be used as a fallback. |
+| Browser controls seem inactive | Confirm the PC desktop is unlocked and the intended application has focus. Browser actions are sent to the host's desktop session. |
+| Android sync/build fails | Confirm Node.js 22+, npm, Android Studio/SDK are installed; verify `capacitor.config.json` uses the PC's current LAN URL; run `npm ci` and `npx cap sync android` before opening the project. |
+| PWA does not install or works offline | LAN HTTP may not satisfy secure-context requirements. The service worker deliberately does not cache protected pages or APIs. Use the normal browser URL while the server is online. |
+| Server does not start | Confirm `.digital_tie_auth.json` exists and contains a non-empty PIN/password or password hash plus a signing key of at least 32 characters. Check whether the configured port is occupied and read the console traceback. |
 
-2. **Initialize Python Virtual Environment**:
-   ```powershell
-   # Create the virtual environment
-   python -m venv venv
+## Project structure
 
-   # Activate the virtual environment
-   .\venv\Scripts\activate
-
-   # Install server requirements
-   pip install flask flask-socketio pyautogui pycaw comtypes pillow mss
-   ```
-
-3. **Launch the Server**:
-   ```powershell
-   python app.py
-   ```
-   *The server console will output your network IP details and your temporary security PIN.*
-
----
-
-### 📱 Android Native App Setup
-
-1. Sync Capacitor assets to compile the source code:
-   ```bash
-   npm install
-   npx cap sync
-   ```
-2. Follow the [Android App Wrapper Build instructions](#native-android-deployment--build) to compile and install the `.apk` on your mobile device.
-3. Open the app on your phone, tap the **Gear Icon** (Settings) in the top-right corner:
-   *   **Server IP**: Enter the IP shown in the host server terminal (e.g. `192.168.29.30`).
-   *   **Port**: Default is `5000`.
-   *   **MAC Address**: Input your host PC physical network address (obtain by typing `getmac` in Windows cmd) to activate Wake-on-LAN.
-   *   Tap **Save Settings**.
-
----
-
-### 🌐 Installable PWA Setup
-
-If you prefer not to build the native Android app, you can install the lightweight PWA:
-
-*   **On Android (Chrome / Edge / Firefox)**:
-    1. Navigate to the server URL (e.g. `http://192.168.29.30:5000`) on your mobile browser.
-    2. Tap the browser's three-dot menu in the top-right corner.
-    3. Choose **Add to Home Screen** or **Install App**.
-*   **On iOS / iPhone (Safari)**:
-    1. Open `http://<your-laptop-ip>:5000` in Safari.
-    2. Tap the **Share** button (box with an up-arrow icon) at the bottom.
-    3. Select **Add to Home Screen** from the list, then tap **Add**.
-
----
-
-### 🛠️ Developer Mode
-
-To run a development instance of Digital Tie with active monitoring tools:
-
-1. Enable flask debug configuration inside `app.py` or through env definitions:
-   ```powershell
-   $env:FLASK_ENV="development"
-   python app.py
-   ```
-2. Modify files inside the `static/` and `templates/` folders.
-3. Test your UI code responsive changes in the browser using Chrome DevTools (toggle Device Emulation to Mobile).
-4. Run `npx cap copy` to push modified web templates straight to the Android build folder without full rebuild syncs.
-
----
-
-## 🔧 Configuration Options
-
-Configure Digital Tie by editing `config.json` in the project root:
-
-```json
-{
-  "pin": "0000",
-  "port": 5000
-}
+```text
+Digital Tie V1/
+├── app.py                         Flask, REST, Socket.IO, authentication, screen capture
+├── digital_tie_launcher.vbs       Optional Task Scheduler entry point
+├── requirements.txt               Pinned Python host dependencies
+├── config.example.json            Safe optional port example
+├── .digital_tie_auth.example.json Safe auth-config placeholders
+├── capacitor.config.example.json  Safe native-wrapper URL example
+├── package.json / package-lock.json Capacitor tooling dependencies
+├── android/                       Capacitor Android wrapper source
+├── static/
+│   ├── css/style.css              Responsive themes and controls
+│   ├── js/main.js                 Authenticated dashboard interactions
+│   ├── js/login.js                Login submission
+│   ├── js/socket.io.min.js        Local Socket.IO client
+│   ├── images/                    App icons and image assets
+│   └── manifest.json              PWA metadata
+├── templates/                     Login and dashboard HTML
+├── tests/test_auth.py              Authentication and control regression tests
+├── sw.js                           Static-asset-only service worker
+└── www/index.html                  Capacitor webDir fallback page
 ```
 
-### Parameter Explanations
-*   **`pin`**: A 4-digit code required to validate incoming connections. By default, it is set to `"0000"`. You can change this to any alphanumeric string.
-*   **`port`**: The network port the server listens on (defaults to `5000`). If port 5000 is occupied, update this to another port (e.g., `8080`).
-*   **Server IP**: The local IPv4 address of your laptop on the router. Run `ipconfig` on your Windows terminal to verify this address.
+Local-only files such as `venv/`, `.digital_tie_auth.json`, `config.json`, logs, packet traces, and launcher repair backups are excluded by `.gitignore`.
 
-> [!TIP]
-> The `config.json` file is ignored by Git in `.gitignore` to prevent you from accidentally committing your private access PIN to GitHub.
+## Testing and development
 
----
+Run the existing Python tests from the project root:
 
-## 🔒 Security Architecture
-
-Digital Tie is built for complete physical and cryptographic security within your home network:
-
-*   **LAN Isolation Only**: The Flask web server binds exclusively to your local interface. Without explicit router port-forwarding, the remote controller cannot be seen or reached from the public internet.
-*   **PIN Authentication**: All API requests and Socket connections verify the client's token against the PIN specified in `config.json` or generated at server startup. Unauthorized requests receive a `403 Forbidden` response.
-*   **No Cloud Servers**: Unlike commercial products, Digital Tie does not route your inputs, clicks, or screenshots through external relay servers. Communication is point-to-peer (phone to PC).
-*   **Zero Telemetry & Analytics**: Absolutely no usage data, tracking logs, or system diagnostics are gathered or sent.
-*   **Input Failsafe Mechanism**: Move the physical laptop mouse cursor to any of the four corners of the screen. PyAutoGUI is configured with `FAILSAFE = True`, which immediately aborts all simulated scripts or remote keystrokes.
-
----
-
-## ⚡ Performance Optimizations
-
-Digital Tie is highly optimized to run smoothly on low-power hardware (such as laptops on battery saver):
-
-*   **Low-Latency WebSockets**: Mouse movements and scroll actions are piped over WebSockets (via Socket.IO), yielding responsive cursor tracking under 10ms.
-*   **MSS Screen Capture**: Screen captures avoid heavy Win32 window handles by directly accessing physical monitor buffers via the `mss` library, taking under 15ms.
-*   **JPEG Downsampling**: Screenshot frames are scaled down dynamically using Pillow (`Image.thumbnail`) to a maximum width of 480px, and compressed into low-bitrate JPEGs, preserving bandwidth.
-*   **Zero Idle CPU Usage**: The server stops screen capture immediately when you switch tabs, lock your device, or close the page. The backend detects the socket closure and immediately stops the capture routine, dropping the server screen-share CPU load to **0%**.
-*   **Offline Asset Caching**: `sw.js` intercepts browser requests, caching stylesheets, icons, and Socket.IO client files locally. The interface loads instantly even on weak Wi-Fi networks.
-
----
-
-## 🚀 Future Roadmap
-
-- [ ] **Auto Device Discovery**: Integrate SSDP/mDNS multicast so the phone app finds the PC server IP automatically.
-- [ ] **Multi-Monitor Support**: Switch between multiple screens connected to the host laptop.
-- [ ] **Bidirectional File Transfer**: Drag-and-drop file browser to transfer files from mobile storage to PC and vice-versa.
-- [ ] **Clipboard Sync**: Shared clipboard to instantly share copied text between phone and laptop.
-- [ ] **Voice Control**: Execute macro commands using speech-to-text input.
-- [ ] **Google Play Store Release**: Publish the companion app as a certified developer APK.
-- [ ] **Cross-Platform Host Support**: Add native API handlers for macOS (AppleScript) and Linux (X11 / Wayland tools).
-- [ ] **Wake-on-LAN Dashboard Integration**: Embed waking triggers directly on the front-end dashboard interface.
-- [ ] **System State Commands**: Remote shutdown, restart, sleep, and hibernate buttons.
-- [ ] **Dynamic Theme Selection**: Switch between Glassmorphism Dark, Serene Blue, and Light Mode themes.
-- [ ] **Gesture Customization**: Custom trackpad gesture binds (pinch-to-zoom, three-finger drag, etc.).
-
----
-
-## 💬 Frequently Asked Questions (FAQ)
-
-### Can I use Digital Tie over the internet?
-No. Digital Tie is designed to run exclusively on your local area network (LAN) to protect your inputs and keep response times low. If you need to access it remotely, you should set up a secure virtual private network (VPN) like Tailscale or WireGuard.
-
-### Does it work on Linux or macOS?
-Currently, the host server only supports Windows. We use Windows-specific libraries like `pycaw` to handle audio. Support for macOS and Linux hosts is planned for a future release (see [Roadmap](#-future-roadmap)).
-
-### Can multiple mobile devices connect simultaneously?
-Yes! The Socket.IO server handles multiple connection sockets concurrently. Note that running multiple screen-shares simultaneously will increase host CPU usage.
-
-### Why does the screen-sharing feed stop?
-To save battery and CPU cycles on both the laptop and phone, screen sharing is automatically terminated when you navigate away from the Trackpad tab, lock your phone, or minimize the browser/app. It resumes instantly when you return to the Trackpad.
-
-### How do I change the security PIN?
-Simply create a `config.json` file in the project root and define your custom PIN. See the [Configuration Options](#-configuration-options) section for details.
-
----
-
-## 🖥️ Silent Autostart on Windows
-
-To run Digital Tie silently in the background when your laptop boots up (without showing a command prompt window), select one of the following methods:
-
-### Method A: Windows Startup Folder (Easiest)
-1. Press `Win + R` to open the Run dialog.
-2. Type `shell:startup` and press **Enter** to open the startup folder.
-3. Copy the launcher file [digital_tie_launcher.vbs](file:///C:/Digital_Tie/digital_tie_launcher.vbs) from the project directory.
-4. Right-click inside the Windows Startup folder and select **Paste Shortcut**.
-
-### Method B: Windows Registry Key
-You can register the script in the user registry so it starts silently on login without shortcut files. Run the following command in Command Prompt:
-
-```cmd
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "DigitalTieRemote" /t REG_SZ /d "wscript.exe \"C:\Digital_Tie\digital_tie_launcher.vbs\"" /f
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
----
+JavaScript syntax check:
 
-## 🤝 Contributing
+```powershell
+node --check static/js/main.js
+node --check static/js/login.js
+```
 
-We welcome contributions to Digital Tie! Whether you are fixing bugs, proposing new features, or improving documentation, here is how you can help:
+`npm test` is not configured as a test runner. Python tests cover authentication, route and Socket.IO protections, screen-stream access, repeat-key behavior, and front-end wiring. Android build and physical-device acceptance are separate from these tests.
 
-1.  **Fork the Project**: Click the Fork button at the top of the repository.
-2.  **Create a Feature Branch**:
-    ```bash
-    git checkout -b feature/amazing-feature
-    ```
-3.  **Commit Changes**: Ensure your commits follow clear, concise messages.
-    ```bash
-    git commit -m "feat: add multi-monitor toggle capabilities"
-    ```
-4.  **Push and Open a Pull Request**: Push to your branch and submit a PR back to the main repository.
+For local development, edit the Flask templates/static assets and restart the server deliberately. Do not expose debug mode or a development server to the public Internet.
 
-For major modifications, please open an issue first to discuss what you would like to change.
+## Limitations and roadmap
 
----
+- Windows is the supported host platform; macOS/Linux input/audio support is not implemented.
+- The app is intended for one host desktop session and a trusted LAN; discovery, multi-monitor selection, TLS setup, and Internet relay are not built in.
+- PWA installation over LAN HTTP and the native Android APK have not been validated across devices.
+- Volume control depends on the installed Windows audio endpoint and PyCaw compatibility.
+- Future work could include safer network discovery, a tested HTTPS deployment path, and expanded device testing.
 
-## 📄 License
+## License and contributions
 
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-<p align="center">
-  Made with ❤️ by Prince Joshi.
-</p>
+Digital Tie is provided under the MIT License; see [license](license). Contributions should include focused tests for behavior changes and avoid committing local credentials, logs, virtual environments, APKs, or machine-specific configuration. For security concerns, report them privately to the repository owner rather than posting credentials or exploit details in a public issue.

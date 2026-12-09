@@ -1,14 +1,14 @@
 {
   "name": "digital_tie",
   "version": "1.0.0",
-  "description": "Digital Tie is a premium, web-based, low-latency remote control system that allows you to control your laptop's volume, media, browser, mouse (trackpad), and keyboard directly from any mobile web browser on your local Wi-Fi network. Built with **Python** on the backend and modern **HTML5, CSS3, and ES6 Javascript** on the frontend, it features a glassmorphic dark-mode UI, PWA support (installable on your phone's home screen), and secure PIN-based authentication.",
+  "description": "Self-hosted Windows remote control for authenticated phone-based mouse, keyboard, media, browser, volume, and screen controls over a local network.",
   "main": "sw.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@capacitor/android": "^8.4.1",
     "@capacitor/cli": "^8.4.1",

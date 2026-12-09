@@ -1,10 +1,9 @@
-const CACHE_NAME = 'digital-tie-cache-v2';
-
+const CACHE_NAME = 'digital-tie-static-v9';
 const ASSETS = [
-    '/',
     '/static/manifest.json',
     '/static/css/style.css',
     '/static/js/main.js',
+    '/static/js/login.js',
     '/static/js/socket.io.min.js',
     '/static/images/icon-192.png',
     '/static/images/icon-512.png'
@@ -20,46 +19,28 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(
-                keys
-                    .filter(key => key !== CACHE_NAME)
-                    .map(key => caches.delete(key))
-            )
-        ).then(() => self.clients.claim())
+        caches.keys().then(keys => Promise.all(
+            keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        )).then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', event => {
-
-    // Don't cache Socket.IO or API calls
-    if (
-        event.request.url.includes('/socket.io/') ||
-        event.request.url.includes('/api/')
-    ) {
-        return;
-    }
-
+    const request = event.request;
+    const requestUrl = new URL(request.url);
+    // Navigation, API, screen-stream, and Socket.IO requests always go to the server.
+    if (request.method !== 'GET' || requestUrl.origin !== self.location.origin ||
+        !requestUrl.pathname.startsWith('/static/')) return;
     event.respondWith(
-        caches.match(event.request).then(cached => {
+        fetch(request).then(response => {
+            if (response.ok) {
+                const responseForCache = response.clone();
 
-            const networkFetch = fetch(event.request)
-                .then(response => {
-
-                    if (
-                        response &&
-                        response.status === 200 &&
-                        event.request.method === 'GET'
-                    ) {
-                        const clone = response.clone();
-                        caches.open(CACHE_NAME)
-                            .then(cache => cache.put(event.request, clone));
-                    }
-
-                    return response;
-                });
-
-            return cached || networkFetch;
-        })
+                caches.open(CACHE_NAME)
+                    .then(cache => cache.put(request, responseForCache))
+                    .catch(error => console.warn('[SW] Cache update failed:', error));
+            }
+            return response;
+        }).catch(() => caches.match(request).then(cached => cached || Response.error()))
     );
 });

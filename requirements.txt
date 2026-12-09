@@ -1,0 +1,9 @@
+# Digital Tie V1 host dependencies, pinned to the verified Windows/Python 3.13.14 environment.
+Flask==3.1.3
+Flask-SocketIO==5.7.2
+mss==10.2.0
+Pillow==13.0.0
+PyAutoGUI==0.9.54
+Werkzeug==3.1.9
+comtypes==1.5.0
+pycaw==20260927
